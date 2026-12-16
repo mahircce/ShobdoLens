@@ -7,7 +7,7 @@
 
 Double-click any English word on a web page or PDF and instantly get its Bangla meaning, pronunciation, definitions and examples.
 
-![Version](https://img.shields.io/badge/version-1.1.0-2563eb)
+![Version](https://img.shields.io/badge/version-1.0.0-2563eb)
 ![Manifest](https://img.shields.io/badge/Manifest-V3-4f46e5)
 ![License](https://img.shields.io/badge/license-MIT-16a34a)
 ![Browsers](https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20Brave-supported-lightgrey)
