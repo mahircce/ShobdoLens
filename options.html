@@ -1,0 +1,27 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><title>ShobdoLens – সেটিংস</title>
+<style>
+:root{--bg:#f6f7fc;--card:#fff;--ink:#16182b;--mut:#62688a;--line:#dfe3f3;--acc:#2563eb}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#151829;--ink:#eef0fb;--mut:#a1a7c4;--line:#2a2e4a;--acc:#8ab4ff}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+h1{font-size:22px}h2{font-size:16px;margin:0 0 10px}
+label{display:block;margin:8px 0 2px;font-weight:600}.hint{color:var(--mut);font-size:13px;font-weight:400}
+input[type=text],input[type=password],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+button{font:inherit;padding:7px 14px;border:0;border-radius:8px;background:var(--acc);color:#fff;cursor:pointer;margin:8px 8px 0 0}button.g{background:transparent;color:var(--acc);border:1px solid var(--line)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+#st{color:var(--mut);margin-left:6px}
+</style><main>
+<h1>ShobdoLens</h1>
+<section><h2>কখন অনুবাদ দেখাবে</h2>
+<select id="trigger"><option value="dblclick">শব্দে ডাবল-ক্লিক করলে (ডিফল্ট)</option><option value="select">শব্দ সিলেক্ট করলেই</option><option value="alt">Alt চেপে সিলেক্ট করলে</option></select>
+<label class="chk"><input type="checkbox" id="showExamples"> উদাহরণ বাক্য দেখাও</label>
+<label class="chk"><input type="checkbox" id="autoPdf"> ব্রাউজারের PDF লিংক নিজে থেকে এই এক্সটেনশনের রিডারে খুলুক</label>
+<label for="ignore">এই সাইটগুলোতে বন্ধ থাকবে <span class="hint">(কমা বা স্পেস দিয়ে, যেমন: example.com)</span></label>
+<textarea id="ignore" rows="2"></textarea></section>
+
+<button id="save">সংরক্ষণ</button><span id="st"></span>
+<section style="margin-top:16px"><h2>সংরক্ষিত শব্দ (<span id="vc">0</span>)</h2>
+<table id="vt"></table><button id="csv" class="g">CSV ডাউনলোড</button></section>
+</main><script src="options.js"></script>

@@ -1,0 +1,1 @@
+ThLookup.attach(document);

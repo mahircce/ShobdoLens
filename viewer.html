@@ -1,0 +1,25 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><title>PDF রিডার – ShobdoLens</title>
+<link rel="stylesheet" href="lib/pdf_viewer.css">
+<style>
+:root{--bg:#e9ebf5;--bar:#fff;--ink:#16182b}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1d2e;--bar:#12141f;--ink:#eef0fb}}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px "Hind Siliguri",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--bar);padding:8px 12px;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+button{font:inherit;padding:4px 12px;border:1px solid #9aa2c8;border-radius:8px;background:transparent;color:inherit;cursor:pointer}
+#name{flex:1;min-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pages{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 8px}
+.pg{position:relative;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.pg canvas{display:block}
+.textLayer{position:absolute;inset:0;overflow:hidden;line-height:1;opacity:1;--total-scale-factor:var(--scale-factor)}
+.textLayer span,.textLayer br{color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
+.textLayer ::selection{background:rgba(37,99,235,.35)}
+#drop{margin:60px auto;max-width:420px;text-align:center;padding:36px;border:2px dashed #9aa2c8;border-radius:16px}
+#msg{text-align:center;padding:20px}
+</style>
+<header><strong>PDF রিডার</strong><span id="name"></span>
+<button id="zo" aria-label="ছোট">−</button><span id="zl">100%</span><button id="zi" aria-label="বড়">+</button>
+<span id="pi"></span><button id="pick">ফাইল খুলুন</button><input type="file" id="file" accept="application/pdf,.pdf" hidden></header>
+<div id="msg"></div>
+<div id="drop">PDF ফাইল এখানে ছেড়ে দিন বা “ফাইল খুলুন” চাপুন।<br><small>যেকোনো ইংরেজি শব্দে ডাবল-ক্লিক করলে বাংলা অর্থ দেখা যাবে।</small></div>
+<div id="pages"></div>
+<script src="core.js"></script><script type="module" src="viewer.js"></script>
