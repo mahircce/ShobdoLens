@@ -27,6 +27,8 @@ button{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer
 h4{margin:12px 0 4px;font-size:12px;letter-spacing:.4px;color:var(--mut);font-weight:600;text-transform:uppercase}
 .pos{display:inline-block;background:var(--chip);color:var(--acc);border-radius:6px;padding:0 8px;font-size:12px;font-weight:600;margin-right:6px}
 .bnpos{margin:3px 0}
+.card>.row:first-child{cursor:move;touch-action:none;user-select:none}
+.card>.row:first-child button{cursor:pointer}
 .pron{margin:8px 0 0;font-size:15px}
 .pron2{margin:6px 0 0;color:var(--mut);font-size:13px}
 .def{margin:6px 0 0}.ex{color:var(--mut);font-style:italic;margin:1px 0 0 12px;font-family:Inter,system-ui,sans-serif;font-size:13px}
@@ -122,7 +124,16 @@ h4{margin:12px 0 4px;font-size:12px;letter-spacing:.4px;color:var(--mut);font-we
     const card = el('div', 'card');
     card.setAttribute('role', 'dialog');
     root.append(style, card);
-    let token = 0;
+    let token = 0, moved = false;
+    if (!opts.inline) card.addEventListener('pointerdown', e => {
+      const first = card.firstElementChild, t = e.composedPath()[0];
+      if (!first || !first.classList.contains('row') || !first.contains(t) || (t.closest && t.closest('button'))) return;
+      const r = card.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+      card.setPointerCapture(e.pointerId); moved = true; e.preventDefault();
+      const mv = ev => { card.style.left = Math.max(0, Math.min(innerWidth - 60, ev.clientX - dx)) + 'px'; card.style.top = Math.max(0, Math.min(innerHeight - 40, ev.clientY - dy)) + 'px'; };
+      const up = () => { card.removeEventListener('pointermove', mv); card.removeEventListener('pointerup', up); };
+      card.addEventListener('pointermove', mv); card.addEventListener('pointerup', up);
+    });
 
     function head(wordText, ipa, audio, speakText, saveInfo) {
       const r = el('div', 'row');
@@ -240,6 +251,7 @@ h4{margin:12px 0 4px;font-size:12px;letter-spacing:.4px;color:var(--mut);font-we
       },
       hide() { token++; host.remove(); },
       place(rect) {
+        if (moved) return;
         host.style.cssText = 'all:initial;position:fixed;z-index:2147483647;left:0;top:0';
         card.style.position = 'fixed';
         document.documentElement.append(host);
@@ -293,7 +305,16 @@ h4{margin:12px 0 4px;font-size:12px;letter-spacing:.4px;color:var(--mut);font-we
       const h = document.createElement('div'); h.style.cssText = 'all:initial';
       const r = h.attachShadow({ mode: 'open' });
       const st = document.createElement('style'); st.textContent = CSS;
-      const b = btn('অ', 'bub', 'বাংলা অনুবাদ', () => open(info));
+      let drag = false;
+      const b = btn('অ', 'bub', 'বাংলা অনুবাদ (টেনে সরানো যায়)', () => { if (!drag) open(info); });
+      b.style.touchAction = 'none'; b.style.cursor = 'grab';
+      b.addEventListener('pointerdown', e => {
+        const sx = e.clientX, sy = e.clientY, ol = parseFloat(b.style.left), ot = parseFloat(b.style.top); drag = false;
+        b.setPointerCapture(e.pointerId);
+        const mv = ev => { if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) > 4) drag = true; if (drag) { b.style.left = ol + ev.clientX - sx + 'px'; b.style.top = ot + ev.clientY - sy + 'px'; } };
+        const up = () => { b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); setTimeout(() => drag = false, 0); };
+        b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up);
+      });
       b.style.left = Math.min(innerWidth - 40, info.rect.right + 6) + 'px';
       b.style.top = Math.max(4, info.rect.top - 34) + 'px';
       r.append(st, b); h.style.cssText = 'all:initial;position:fixed;z-index:2147483647;left:0;top:0';

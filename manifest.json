@@ -11,7 +11,7 @@
   "permissions": ["storage", "contextMenus", "declarativeNetRequest"],
   "host_permissions": ["<all_urls>"],
   "content_scripts": [
-    {"matches": ["http://*/*", "https://*/*"], "js": ["core.js", "content.js"], "run_at": "document_idle"}
+    {"matches": ["http://*/*", "https://*/*"], "js": ["core.js", "content.js", "page.js"], "run_at": "document_idle"}
   ],
   "web_accessible_resources": [
     {"resources": ["viewer.html"], "matches": ["<all_urls>"]}

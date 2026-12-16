@@ -94,7 +94,23 @@ async function translatePhrase(text) {
   return remember(key, { text, bn: await translate(text, false) });
 }
 
-// ---------- optional AI (user's own key) ----------
+async function translateBatch(texts) {
+  texts = texts.map(t => String(t).slice(0, 900)).slice(0, 40);
+  const clean = texts.map(t => t.replace(/\s*\n\s*/g, ' ').trim());
+  try {
+    const q = new URLSearchParams({ client: 'gtx', sl: 'en', tl: 'bn', q: clean.join('\n') }); q.append('dt', 't');
+    const j = await getJson(GTX + '?' + q);
+    const parts = (j[0] || []).map(s => s && s[0]).filter(x => x != null).join('').split('\n').map(s => s.trim());
+    if (parts.length === clean.length) return parts;
+  } catch (e) {}
+  const out = new Array(clean.length).fill('');
+  let i = 0;
+  await Promise.all([0, 1, 2, 3].map(async () => {
+    while (i < clean.length) { const k = i++; try { out[k] = (await translate(clean[k], false)).main; } catch (e) { out[k] = ''; } }
+  }));
+  return out;
+}
+
 const SYSTEM = 'তুমি একজন ইংরেজি-বাংলা ভাষা সহায়ক। সব উত্তর সহজ বাংলায় দেবে, ইংরেজি শব্দ ও উদাহরণ ইংরেজিতেই রাখবে। সংক্ষিপ্ত ও পরিষ্কার লিখবে, অপ্রয়োজনীয় ভূমিকা বা মার্কডাউন ব্যবহার করবে না।';
 
 
@@ -103,6 +119,7 @@ chrome.runtime.onMessage.addListener((msg, sender, send) => {
   const run = async () => {
     if (msg.type === 'lookup') return lookup(String(msg.text).slice(0, 60));
     if (msg.type === 'phrase') return translatePhrase(String(msg.text).slice(0, 1500));
+    if (msg.type === 'batch') return { items: await translateBatch(msg.texts || []) };
     if (msg.type === 'openViewer') { await chrome.tabs.create({ url: viewerUrl(msg.url) }); return {}; }
     throw new Error('unknown');
   };
@@ -115,12 +132,14 @@ const viewerUrl = file => chrome.runtime.getURL('viewer.html') + (file ? '?file=
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({ id: 'th-translate', title: 'ShobdoLens: "%s" -এর বাংলা অর্থ', contexts: ['selection'] });
+  chrome.contextMenus.create({ id: 'th-page', title: 'ShobdoLens: পুরো পেজ বাংলায় অনুবাদ', contexts: ['page'] });
   chrome.contextMenus.create({ id: 'th-pdf', title: 'ShobdoLens PDF রিডারে খুলুন', contexts: ['link'], targetUrlPatterns: ['*://*/*.pdf', '*://*/*.pdf?*'] });
   syncRedirect();
 });
 chrome.runtime.onStartup.addListener(syncRedirect);
 
-chrome.contextMenus.onClicked.addListener(info => {
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId === 'th-page' && tab) chrome.tabs.sendMessage(tab.id, { type: 'togglePage' }).catch(() => {});
   if (info.menuItemId === 'th-translate' && info.selectionText) {
     const text = info.selectionText.trim().slice(0, 500);
     // Prefer the normal toolbar popup (no extra taskbar window); fall back to a small window.

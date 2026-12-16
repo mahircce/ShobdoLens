@@ -18,3 +18,9 @@ else if (!p.get('win')) {
     }
   }).catch(() => {});
 }
+
+document.getElementById('page').onclick = async () => {
+  const [t] = await chrome.tabs.query({ active: true, currentWindow: true });
+  try { await chrome.tabs.sendMessage(t.id, { type: 'togglePage' }); window.close(); }
+  catch (e) { out.textContent = 'এই পেজে অনুবাদ চালানো যায় না (Chrome-এর নিজস্ব পেজ বা PDF ভিউয়ার)। PDF হলে “PDF রিডার”-এ খুলুন।'; }
+};

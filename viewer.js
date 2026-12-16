@@ -2,7 +2,7 @@ import * as pdfjsLib from './lib/pdf.min.mjs';
 pdfjsLib.GlobalWorkerOptions.workerSrc = './lib/pdf.worker.min.mjs';
 ThLookup.attach(document);
 const $ = id => document.getElementById(id);
-let pdf = null, zoom = 1, io = null;
+let tio = null, pdf = null, zoom = 1, io = null, trOn = false;
 const msg = t => { $('msg').textContent = t || ''; };
 
 async function open(src, name) {
@@ -19,15 +19,19 @@ async function open(src, name) {
 }
 async function build() {
   const first = await pdf.getPage(1), base = first.getViewport({ scale: 1 });
-  const fit = Math.min(1.6, (Math.min(innerWidth, 900) - 32) / base.width);
+  const fit = Math.min(1.6, ((trOn ? innerWidth / 2 : Math.min(innerWidth, 900)) - 32) / base.width);
   const scale = fit * zoom, box = $('pages'); box.textContent = '';
   if (io) io.disconnect();
   io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { io.unobserve(en.target); render(en.target, scale); } }), { rootMargin: '600px' });
   const vis = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) $('pi').textContent = en.target.dataset.n + ' / ' + pdf.numPages; }), { threshold: 0.4 });
+  if (tio) tio.disconnect();
+  tio = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { tio.unobserve(en.target); translatePage(+en.target.dataset.n); } }), { rootMargin: '300px' });
   for (let i = 1; i <= pdf.numPages; i++) {
     const d = document.createElement('div'); d.className = 'pg'; d.dataset.n = i;
     d.style.width = Math.floor(base.width * scale) + 'px'; d.style.height = Math.floor(base.height * scale) + 'px';
-    box.append(d); io.observe(d); vis.observe(d);
+    const rw = document.createElement('div'); rw.className = 'rw';
+    const tp = document.createElement('div'); tp.className = 'trp'; tp.dataset.n = i;
+    rw.append(d, tp); box.append(rw); io.observe(d); vis.observe(d); if (trOn) tio.observe(d);
   }
   $('zl').textContent = Math.round(zoom * 100) + '%';
 }
@@ -49,3 +53,40 @@ addEventListener('drop', async e => { e.preventDefault(); const f = e.dataTransf
 
 const s = location.search, i = s.indexOf('?file=');
 if (i === 0) { let u = s.slice(6); try { if (/^https?%3A|^file%3A/i.test(u)) u = decodeURIComponent(u); } catch (e) {} open({ url: u }, decodeURIComponent(u.split('/').pop().split('?')[0] || 'PDF')); }
+
+// ---- page translation (shown beside each page) ----
+async function paragraphs(page) {
+  const tc = await page.getTextContent(), out = []; let cur = '', lastY = null, lh = 12;
+  for (const it of tc.items) {
+    if (!it.str && !it.hasEOL) continue;
+    const y = it.transform[5], h = Math.abs(it.transform[3]) || 12;
+    if (lastY !== null && Math.abs(y - lastY) > 0.5 * h) {
+      if (Math.abs(y - lastY) > 1.7 * lh && cur) { out.push(cur); cur = ''; }
+      else if (cur && !/\s$/.test(cur)) cur += ' ';
+    }
+    cur += it.str; lastY = y; lh = h;
+  }
+  if (cur.trim()) out.push(cur);
+  return out.map(s => s.replace(/\s+/g, ' ').trim()).filter(s => /[A-Za-z]{2,}/.test(s));
+}
+async function translatePage(n) {
+  const box = document.querySelector(`.trp[data-n="${n}"]`); if (!box || box.dataset.done) return;
+  box.dataset.done = '1'; box.textContent = 'অনুবাদ হচ্ছে…'; box.classList.add('st');
+  try {
+    const paras = await paragraphs(await pdf.getPage(n));
+    if (!paras.length) { box.textContent = 'এই পেজে অনুবাদযোগ্য লেখা নেই (ছবি হতে পারে)।'; return; }
+    const res = [];
+    for (let i = 0; i < paras.length; i += 15) {
+      const chunk = paras.slice(i, i + 15);
+      const items = await new Promise((ok, no) => chrome.runtime.sendMessage({ type: 'batch', texts: chunk }, r => r && r.ok ? ok(r.data.items) : no(new Error('fail'))));
+      res.push(...items);
+    }
+    box.textContent = ''; box.classList.remove('st');
+    res.forEach(t => { const p = document.createElement('p'); p.textContent = t || '…'; box.append(p); });
+  } catch (e) { box.textContent = 'অনুবাদ ব্যর্থ। ইন্টারনেট বা সার্ভিস সমস্যা হতে পারে।'; delete box.dataset.done; }
+}
+$('tr').onclick = () => {
+  trOn = !trOn; document.body.classList.toggle('tr', trOn);
+  $('tr').textContent = 'বাংলা অনুবাদ: ' + (trOn ? 'চালু' : 'বন্ধ'); $('tr').setAttribute('aria-pressed', trOn);
+  if (pdf) build();
+};
