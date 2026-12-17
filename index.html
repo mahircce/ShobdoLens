@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShobdoLens – English to Bangla dictionary extension</title>
+<meta name="description" content="ShobdoLens: double-click any English word on a web page or PDF to get its Bangla meaning, pronunciation, definitions and examples. Free extension for Chrome, Edge and Brave.">
+<meta property="og:title" content="ShobdoLens – English to Bangla dictionary extension">
+<meta property="og:description" content="Double-click any English word to get its Bangla meaning, pronunciation, definitions and examples. Translate whole pages and PDFs.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://mahircce.github.io/ShobdoLens/docs/word-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/128.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f8fd;--surface:#ffffff;--ink:#14172b;--mut:#5a6082;--line:#e1e5f4;
+  --acc:#2563eb;--acc-ink:#ffffff;--acc-soft:#e8efff;--green:#0f7a4d;--green-soft:#e5f6ee;
+  --shadow:0 18px 50px rgba(30,45,110,.14);
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c0f1d;--surface:#141830;--ink:#eef0fb;--mut:#a3a9c8;--line:#262b4a;
+  --acc:#6f9bff;--acc-ink:#0c0f1d;--acc-soft:#1b2347;--green:#7ee2b0;--green-soft:#133126;
+  --shadow:0 18px 50px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c0f1d;--surface:#141830;--ink:#eef0fb;--mut:#a3a9c8;--line:#262b4a;
+  --acc:#6f9bff;--acc-ink:#0c0f1d;--acc-soft:#1b2347;--green:#7ee2b0;--green-soft:#133126;
+  --shadow:0 18px 50px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Hind Siliguri","Inter",system-ui,sans-serif;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.en{display:none}
+html[data-l="en"] .en{display:revert}html[data-l="en"] .bn{display:none}
+html[data-l="en"] body{font-family:"Inter","Hind Siliguri",system-ui,sans-serif}
+a{color:var(--acc)}
+.wrap{max-width:1080px;margin:0 auto}
+header{display:flex;align-items:center;gap:14px;padding:16px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:800 20px "Inter",sans-serif;color:var(--ink);text-decoration:none}
+.brand img{width:34px;height:34px;border-radius:9px}
+nav{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+nav a.l{color:var(--mut);text-decoration:none;padding:6px 10px;border-radius:8px;font-size:15px}
+nav a.l:hover{background:var(--acc-soft);color:var(--acc)}
+.tg{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:5px 14px;font:600 14px "Inter",sans-serif;cursor:pointer}
+.tg:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding:36px 0 56px}
+.hero>*{min-width:0}
+.kick{display:inline-block;background:var(--acc-soft);color:var(--acc);padding:3px 14px;border-radius:99px;font-weight:600;font-size:14px}
+h1{font:800 clamp(34px,5.4vw,58px)/1.12 "Inter","Hind Siliguri",sans-serif;margin:14px 0 14px;letter-spacing:-.02em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{font-size:19px;color:var(--mut);max-width:34em}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--surface)}
+.btn.p{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn:hover{transform:translateY(-1px)}
+.small{font-size:14px;color:var(--mut)}
+.shot{border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden;background:#0b0e1b}
+.shot img{display:block;width:100%;height:auto}
+section{padding:46px 0;scroll-margin-top:12px}
+h2{font:800 clamp(26px,3.6vw,36px)/1.2 "Inter","Hind Siliguri",sans-serif;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 28px;max-width:40em}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid>*{min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{margin:10px 0 4px;font-size:18px}
+.card p{margin:0;color:var(--mut);font-size:15.5px;line-height:1.6}
+.ic{width:42px;height:42px;border-radius:12px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;font-size:21px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center;margin-bottom:40px}
+.pair>*{min-width:0}
+.pair.r .shot{order:2}
+.pair h3{font:700 24px/1.3 "Inter","Hind Siliguri",sans-serif;margin:0 0 8px}
+.pair p{color:var(--mut);margin:0 0 10px}
+ul.ck{list-style:none;padding:0;margin:10px 0 0}
+ul.ck li{padding-left:28px;position:relative;margin:6px 0}
+ul.ck li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:700}
+.steps{counter-reset:s;display:grid;gap:14px;max-width:760px}
+.steps li{list-style:none;counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px 14px 62px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:700 16px "Inter",sans-serif;display:grid;place-items:center}
+.steps{padding:0;margin:0}
+code{font:14px ui-monospace,Menlo,Consolas,monospace;background:var(--acc-soft);color:var(--acc);padding:1px 7px;border-radius:6px;word-break:break-all}
+.priv{background:var(--green-soft);border:1px solid var(--line);border-radius:18px;padding:26px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 2px;color:var(--mut)}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 40px;color:var(--mut);font-size:15px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:820px){
+  .hero,.pair{grid-template-columns:1fr}.pair.r .shot{order:0}
+  .grid{grid-template-columns:1fr 1fr}nav{margin-left:0}
+}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.btn{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="brand" href="#top"><img src="icons/128.png" alt="" width="34" height="34">ShobdoLens</a>
+  <nav aria-label="Main">
+    <a class="l" href="#features"><span class="bn">ফিচার</span><span class="en">Features</span></a>
+    <a class="l" href="#screens"><span class="bn">স্ক্রিনশট</span><span class="en">Screenshots</span></a>
+    <a class="l" href="#install"><span class="bn">ইনস্টল</span><span class="en">Install</span></a>
+    <a class="l" href="#faq">FAQ</a>
+    <a class="l" href="https://github.com/mahircce/ShobdoLens">GitHub</a>
+    <button class="tg" id="lang" type="button" aria-label="Change language">EN</button>
+  </nav>
+</header>
+
+<main id="top">
+<div class="hero">
+  <div>
+    <span class="kick"><span class="bn">বিনামূল্যে · Chrome, Edge, Brave</span><span class="en">Free · Chrome, Edge, Brave</span></span>
+    <h1><span class="bn">ইংরেজি শব্দে <em>ডাবল-ক্লিক</em>, সাথে সাথে বাংলা অর্থ</span><span class="en">Double-click any English word. Get the <em>Bangla</em> meaning.</span></h1>
+    <p class="lead"><span class="bn">ওয়েবপেজ বা PDF পড়তে পড়তে আর অভিধান খুলতে হবে না। অর্থ, উচ্চারণ, সংজ্ঞা, উদাহরণ আর সমার্থক শব্দ এক কার্ডেই পাবেন।</span><span class="en">Stop switching tabs to look up words. Meaning, pronunciation, definitions, examples and synonyms appear in one card, right where you read.</span></p>
+    <div class="cta">
+      <a class="btn p" href="https://github.com/mahircce/ShobdoLens/releases/download/v1.0.0/ShobdoLens-v1.0.0.zip" id="dl">⬇ <span class="bn">ডাউনলোড (v1.0.0)</span><span class="en">Download (v1.0.0)</span></a>
+      <a class="btn" href="https://github.com/mahircce/ShobdoLens"><span class="bn">GitHub-এ দেখুন</span><span class="en">View on GitHub</span></a>
+    </div>
+    <p class="small"><span class="bn">Edge Add-ons-এ রিভিউয়ের অপেক্ষায়। স্টোরে এলে এখানে লিংক যোগ হবে।</span><span class="en">Awaiting review on Edge Add-ons. A store link will appear here once approved.</span></p>
+  </div>
+  <div class="shot"><img src="docs/word-card.jpg" width="1200" height="574" alt="ShobdoLens word card showing the Bangla meaning, pronunciation and English definition of 'rehabilitation'"></div>
+</div>
+
+<section id="features">
+  <h2><span class="bn">যা যা করতে পারে</span><span class="en">What it does</span></h2>
+  <p class="sub"><span class="bn">পড়ার মাঝখানে থেমে যাওয়ার দরকার নেই, সবকিছু হাতের কাছেই।</span><span class="en">Everything you need while reading, without leaving the page.</span></p>
+  <div class="grid">
+    <div class="card"><div class="ic">📖</div><h3><span class="bn">পূর্ণ ডিকশনারি</span><span class="en">Full dictionary</span></h3><p><span class="bn">পদভেদসহ বাংলা অর্থ, ইংরেজি সংজ্ঞা, উদাহরণ বাক্য ও সমার্থক শব্দ।</span><span class="en">Bangla meaning by part of speech, English definitions, example sentences and synonyms.</span></p></div>
+    <div class="card"><div class="ic">🔊</div><h3><span class="bn">উচ্চারণ</span><span class="en">Pronunciation</span></h3><p><span class="bn">IPA, অডিও, আর বাংলা ও ইংরেজি অক্ষরে আনুমানিক উচ্চারণ।</span><span class="en">IPA, audio, and an approximate respelling in both Bangla and English letters.</span></p></div>
+    <div class="card"><div class="ic">💬</div><h3><span class="bn">বাক্য অনুবাদ</span><span class="en">Phrase translation</span></h3><p><span class="bn">একাধিক শব্দ সিলেক্ট করে "অ" বাটন চাপলেই বাংলা অনুবাদ।</span><span class="en">Select several words and click the "অ" button for a Bangla translation.</span></p></div>
+    <div class="card"><div class="ic">🌐</div><h3><span class="bn">পুরো পেজ অনুবাদ</span><span class="en">Whole-page translation</span></h3><p><span class="bn">এক ক্লিকে পেজের সব লেখা বাংলা, আরেক ক্লিকে মূল ভাষা।</span><span class="en">One click to translate the page to Bangla, one more to switch back.</span></p></div>
+    <div class="card"><div class="ic">📄</div><h3><span class="bn">নিজস্ব PDF রিডার</span><span class="en">Built-in PDF reader</span></h3><p><span class="bn">PDF-এ ডাবল-ক্লিক অনুবাদ, আর প্রতিটি পেজের পাশে বাংলা অনুবাদ।</span><span class="en">Double-click translation in PDFs, plus a Bangla translation beside each page.</span></p></div>
+    <div class="card"><div class="ic">⭐</div><h3><span class="bn">শব্দ সংরক্ষণ</span><span class="en">Saved words</span></h3><p><span class="bn">পছন্দের শব্দ জমান, CSV হিসেবে নামান। কার্ড ও আইকন টেনে সরানো যায়, ডার্ক মোডও আছে।</span><span class="en">Star words and export them as CSV. Draggable card and icon, dark mode included.</span></p></div>
+  </div>
+</section>
+
+<section id="screens">
+  <h2><span class="bn">কাজ করছে যেভাবে</span><span class="en">See it in action</span></h2>
+  <p class="sub"><span class="bn">আসল ওয়েবসাইটে তোলা স্ক্রিনশট।</span><span class="en">Screenshots taken on a real news site.</span></p>
+  <div class="pair">
+    <div class="shot"><img loading="lazy" src="docs/phrase.jpg" width="1200" height="563" alt="Selecting a sentence and getting its Bangla translation"></div>
+    <div><h3><span class="bn">পুরো বাক্যের অনুবাদ</span><span class="en">Translate a whole sentence</span></h3>
+      <p><span class="bn">বাক্য সিলেক্ট করলে একটা ছোট "অ" বাটন আসে। চাপলে নিচে মূল লেখাসহ বাংলা অনুবাদ দেখায়।</span><span class="en">Select a sentence and a small "অ" button appears. Click it to see the Bangla translation with the original text underneath.</span></p>
+      <ul class="ck"><li><span class="bn">প্রতিটি শব্দের উচ্চারণও পাবেন</span><span class="en">Per-word pronunciation included</span></li><li><span class="bn">কার্ড টেনে যেখানে খুশি সরান</span><span class="en">Drag the card anywhere</span></li></ul></div>
+  </div>
+  <div class="pair r">
+    <div class="shot"><img loading="lazy" src="docs/page-translation.jpg" width="1200" height="540" alt="A news page translated to Bangla with a progress bar and a Show original button"></div>
+    <div><h3><span class="bn">পুরো পেজ এক ক্লিকে বাংলা</span><span class="en">A whole page in one click</span></h3>
+      <p><span class="bn">টুলবার আইকন বা ডান-ক্লিক মেনু থেকে অনুবাদ শুরু করুন। যে অংশ স্ক্রিনে আছে সেটা আগে অনুবাদ হয়, আর "মূল ভাষা দেখুন" চাপলে সব আগের মতো।</span><span class="en">Start from the toolbar icon or the right-click menu. What you see on screen is translated first, and "Show original" brings everything back.</span></p></div>
+  </div>
+</section>
+
+<section id="install">
+  <h2><span class="bn">ইনস্টল করুন (২ মিনিট)</span><span class="en">Install in two minutes</span></h2>
+  <p class="sub"><span class="bn">স্টোরে আসার আগে পর্যন্ত হাতে ইনস্টল করতে হবে।</span><span class="en">Until it is in the store, install it manually.</span></p>
+  <ol class="steps">
+    <li><span class="bn"><a href="https://github.com/mahircce/ShobdoLens/releases/download/v1.0.0/ShobdoLens-v1.0.0.zip">ShobdoLens-v1.0.0.zip</a> নামান এবং আনজিপ করুন।</span><span class="en">Download <a href="https://github.com/mahircce/ShobdoLens/releases/download/v1.0.0/ShobdoLens-v1.0.0.zip">ShobdoLens-v1.0.0.zip</a> and unzip it.</span></li>
+    <li><span class="bn">ব্রাউজারে <code>chrome://extensions</code> (Edge-এ <code>edge://extensions</code>) খুলে <b>Developer mode</b> চালু করুন।</span><span class="en">Open <code>chrome://extensions</code> (<code>edge://extensions</code> in Edge) and turn on <b>Developer mode</b>.</span></li>
+    <li><span class="bn"><b>Load unpacked</b> চেপে আনজিপ করা ফোল্ডারটি দিন (যেটাতে <code>manifest.json</code> আছে)।</span><span class="en">Click <b>Load unpacked</b> and select the unzipped folder (the one with <code>manifest.json</code>).</span></li>
+    <li><span class="bn">কোনো ইংরেজি পেজে গিয়ে যেকোনো শব্দে ডাবল-ক্লিক করুন। ফোল্ডারটি মুছবেন না।</span><span class="en">Open an English page and double-click any word. Keep the folder; the extension runs from it.</span></li>
+  </ol>
+  <p class="small"><span class="bn">PDF-এর জন্য: সেটিংসে "PDF লিংক নিজে থেকে রিডারে খুলুক" চালু করুন। কম্পিউটারের ফাইল খুলতে এক্সটেনশনের Details-এ "Allow access to file URLs" চালু করুন।</span><span class="en">For PDFs: turn on "Open PDF links in the reader" in the settings. To open local files, enable "Allow access to file URLs" in the extension's Details.</span></p>
+</section>
+
+<section id="privacy">
+  <div class="priv">
+    <h2><span class="bn">গোপনীয়তা</span><span class="en">Privacy</span></h2>
+    <p><span class="bn">কোনো অ্যাকাউন্ট, ট্র্যাকিং বা নিজস্ব সার্ভার নেই। আপনি যে শব্দ বা লেখা খোঁজেন শুধু সেটাই অনুবাদের জন্য dictionaryapi.dev ও Google Translate-এ (বিকল্প: MyMemory) যায়। সেটিংস ও সংরক্ষিত শব্দ শুধু আপনার ব্রাউজারে থাকে।</span><span class="en">No account, no tracking, no server of our own. Only the word or text you look up is sent to dictionaryapi.dev and Google Translate (fallback: MyMemory). Settings and saved words stay in your browser.</span></p>
+    <a href="https://github.com/mahircce/ShobdoLens/blob/main/PRIVACY.md"><span class="bn">সম্পূর্ণ গোপনীয়তা নীতি</span><span class="en">Read the full privacy policy</span></a>
+  </div>
+</section>
+
+<section id="faq">
+  <h2>FAQ</h2>
+  <details><summary><span class="bn">অনুবাদ কি অফলাইনে চলে?</span><span class="en">Does it work offline?</span></summary><p><span class="bn">না। অর্থ ও অনুবাদের জন্য ইন্টারনেট লাগে।</span><span class="en">No. It needs an internet connection for meanings and translations.</span></p></details>
+  <details><summary><span class="bn">অনুবাদ কতটা নির্ভুল?</span><span class="en">How accurate is it?</span></summary><p><span class="bn">এটা মেশিন অনুবাদ, তাই ভুল থাকতে পারে। বাংলা উচ্চারণ আনুমানিক, নির্ভুল শোনার জন্য 🔊 বাটন ব্যবহার করুন।</span><span class="en">It is machine translation and can contain mistakes. The Bangla pronunciation is approximate; use the 🔊 button for the exact sound.</span></p></details>
+  <details><summary><span class="bn">Chrome-এর নিজস্ব PDF ভিউয়ারে কেন ডাবল-ক্লিক চলে না?</span><span class="en">Why doesn't double-click work in Chrome's own PDF viewer?</span></summary><p><span class="bn">ওই ভিউয়ারে এক্সটেনশন স্ক্রিপ্ট চলতে পারে না। সেটিংসে নিজস্ব রিডার চালু করুন, অথবা শব্দ সিলেক্ট করে ডান-ক্লিক করুন।</span><span class="en">Extensions cannot run scripts inside it. Turn on the bundled reader in the settings, or select a word and use the right-click menu.</span></p></details>
+  <details><summary><span class="bn">স্ক্যান করা PDF কাজ করে?</span><span class="en">Do scanned PDFs work?</span></summary><p><span class="bn">না, ছবির PDF-এ সিলেক্ট করার মতো লেখা থাকে না।</span><span class="en">No. Image-only PDFs have no selectable text.</span></p></details>
+  <details><summary><span class="bn">সমস্যা পেলে কোথায় জানাব?</span><span class="en">Where do I report a problem?</span></summary><p><a href="https://github.com/mahircce/ShobdoLens/issues">GitHub Issues</a></p></details>
+</section>
+</main>
+
+<footer>
+  <span>© 2026 T H Mahir · MIT License</span>
+  <span><a href="https://github.com/mahircce/ShobdoLens">GitHub</a> · <a href="https://github.com/mahircce/ShobdoLens/blob/main/PRIVACY.md">Privacy</a> · <a href="https://www.thmahir.space">thmahir.space</a></span>
+</footer>
+</div>
+<script>
+(function(){
+  var h=document.documentElement,b=document.getElementById('lang'),l='bn';
+  try{l=localStorage.getItem('shobdolens-lang')||((navigator.language||'').indexOf('bn')===0?'bn':'bn')}catch(e){}
+  function set(v){l=v;h.setAttribute('data-l',v);h.lang=v==='bn'?'bn':'en';b.textContent=v==='bn'?'EN':'বাংলা';try{localStorage.setItem('shobdolens-lang',v)}catch(e){}}
+  b.onclick=function(){set(l==='bn'?'en':'bn')};set(l);
+})();
+</script>
+</body>
+</html>
