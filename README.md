@@ -12,7 +12,7 @@ Double-click any English word on a web page or PDF and instantly get its Bangla 
 ![License](https://img.shields.io/badge/license-MIT-16a34a)
 ![Browsers](https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20Brave-supported-lightgrey)
 
-[Download](../../releases/latest) · [Privacy policy](PRIVACY.md) · [Report an issue](../../issues)
+[Get it on Edge](https://microsoftedge.microsoft.com/addons/detail/bbcemlemokkjlikihialfbjealjlobal) · [Download ZIP](../../releases/latest) · [Privacy policy](PRIVACY.md) · [Report an issue](../../issues)
 
 </div>
 
@@ -50,7 +50,9 @@ The extension interface is in Bangla; the dictionary content is shown in both la
 
 ## Installation
 
-ShobdoLens is not in a browser store yet, so install it manually (about two minutes):
+**Microsoft Edge:** install from the [Edge Add-ons store](https://microsoftedge.microsoft.com/addons/detail/bbcemlemokkjlikihialfbjealjlobal) with one click.
+
+**Chrome, Brave (and Edge, manually):** install from the ZIP (about two minutes):
 
 1. Download the latest `ShobdoLens-vX.X.X.zip` from [Releases](../../releases/latest) and unzip it.
 2. Open your browser's extensions page:
