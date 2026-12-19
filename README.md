@@ -118,5 +118,5 @@ Found a bug or have an idea? Open an [issue](../../issues). Pull requests are we
 
 ## License
 
-[MIT](LICENSE) © T H Mahir  
+[MIT](LICENSE) © [T H Mahir](https://thmahir.space)  
 Third party: [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0)
